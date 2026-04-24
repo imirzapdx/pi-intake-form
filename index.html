@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Injury Intake Form</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f0f4f8;
+    color: #1a1a2e;
+    font-size: 14px;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.12);
+    overflow: hidden;
+  }
+
+  .form-header {
+    background: #0d2b4e;
+    color: #fff;
+    text-align: center;
+    padding: 28px 20px 20px;
+  }
+  .form-header h1 { font-size: 22px; letter-spacing: 1px; }
+  .form-header p  { font-size: 13px; opacity: .8; margin-top: 6px; }
+
+  .progress-bar-wrap { background: #e2e8f0; height: 6px; }
+  .progress-bar { height: 6px; background: #2e6da4; width: 0%; transition: width .3s ease; }
+
+  .sections-nav {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    padding: 14px 20px; border-bottom: 1px solid #dce6f1; background: #f7fafd;
+  }
+  .nav-btn {
+    padding: 5px 12px; border-radius: 20px; border: 1px solid #2e6da4;
+    background: #fff; color: #2e6da4; font-size: 12px; cursor: pointer; transition: all .2s;
+  }
+  .nav-btn:hover, .nav-btn.active { background: #2e6da4; color: #fff; }
+
+  .form-body { padding: 24px 28px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-title {
+    font-size: 16px; font-weight: 700; color: #0d2b4e;
+    border-left: 4px solid #2e6da4; padding-left: 12px; margin-bottom: 18px;
+  }
+
+  .sub-title {
+    font-size: 13px; font-weight: 700; color: #2e6da4;
+    margin: 16px 0 10px; text-transform: uppercase; letter-spacing: .5px;
+  }
+
+  .grid { display: grid; gap: 14px; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  @media (max-width: 640px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; font-weight: 600; color: #4a5568; text-transform: uppercase; letter-spacing: .4px; }
+  .field label .req { color: #e53e3e; margin-left: 2px; }
+
+  .field input[type="text"],
+  .field input[type="date"],
+  .field input[type="time"],
+  .field input[type="email"],
+  .field input[type="tel"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    border: 1px solid #cbd5e0; border-radius: 5px; padding: 8px 10px;
+    font-size: 14px; background: #fff; width: 100%; transition: border-color .2s, box-shadow .2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: #2e6da4; box-shadow: 0 0 0 3px rgba(46,109,164,.15);
+  }
+  .field textarea { min-height: 80px; resize: vertical; }
+
+  .radio-group, .check-group {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding-top: 4px;
+  }
+  .radio-group label, .check-group label {
+    display: flex; align-items: center; gap: 5px; font-size: 13px;
+    font-weight: normal; text-transform: none; letter-spacing: 0; color: #2d3748; cursor: pointer;
+  }
+  .radio-group input, .check-group input { cursor: pointer; }
+
+  .divider { border: none; border-top: 1px solid #e2e8f0; margin: 22px 0; }
+
+  .pax-card {
+    background: #f7fafd; border: 1px solid #dce6f1;
+    border-radius: 6px; padding: 14px; margin-top: 10px;
+  }
+  .pax-card-title { font-size: 13px; font-weight: 700; color: #1a3c5e; margin-bottom: 10px; }
+  .btn-add {
+    margin-top: 10px; padding: 7px 16px; background: #e8f0f8;
+    border: 1px dashed #2e6da4; border-radius: 5px; color: #2e6da4;
+    font-size: 13px; cursor: pointer; font-weight: 600;
+  }
+  .btn-add:hover { background: #dce6f1; }
+  .btn-remove { float: right; background: none; border: none; color: #e53e3e; font-size: 18px; cursor: pointer; line-height: 1; }
+
+  .checklist-table { width: 100%; border-collapse: collapse; }
+  .checklist-table th, .checklist-table td { border: 1px solid #e2e8f0; padding: 8px 10px; font-size: 13px; text-align: left; }
+  .checklist-table th { background: #dce6f1; font-weight: 700; text-align: center; }
+  .checklist-table td:nth-child(1), .checklist-table td:nth-child(2) { text-align: center; width: 60px; }
+
+  .form-nav { display: flex; justify-content: space-between; margin-top: 28px; gap: 10px; }
+  .btn-prev, .btn-next, .btn-submit {
+    padding: 11px 28px; border-radius: 6px; font-size: 15px;
+    font-weight: 600; cursor: pointer; border: none; transition: background .2s, transform .1s;
+  }
+  .btn-prev { background: #e2e8f0; color: #4a5568; }
+  .btn-prev:hover { background: #cbd5e0; }
+  .btn-next { background: #2e6da4; color: #fff; margin-left: auto; }
+  .btn-next:hover { background: #1a3c5e; }
+  .btn-submit { background: #276749; color: #fff; margin-left: auto; }
+  .btn-submit:hover { background: #1c4e37; }
+  .btn-submit:disabled { background: #a0aec0; cursor: not-allowed; }
+
+  #result-banner {
+    display: none; padding: 18px 24px; margin: 20px 28px;
+    border-radius: 6px; font-size: 15px; font-weight: 600;
+  }
+  #result-banner.success { background: #c6f6d5; color: #22543d; border: 1px solid #68d391; }
+  #result-banner.error   { background: #fed7d7; color: #742a2a; border: 1px solid #fc8181; }
+
+  .spinner { display: none; }
+  .spinner.active {
+    display: inline-block; width: 18px; height: 18px;
+    border: 3px solid rgba(255,255,255,.4); border-top-color: #fff;
+    border-radius: 50%; animation: spin .7s linear infinite;
+    vertical-align: middle; margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="form-header">
+    <h1>PERSONAL INJURY INTAKE FORM</h1>
+    <p>Please complete all applicable sections. Fields marked <span style="color:#f6c90e">*</span> are required.</p>
+  </div>
+
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="sections-nav" id="sectionsNav"></div>
+  <div id="result-banner"></div>
+
+  <div class="form-body">
+    <form id="intakeForm" novalidate>
+
+      <!-- SECTION 1 — CLIENT INFORMATION -->
+      <div class="section active" data-section="0" data-label="Client Info">
+        <div class="section-title">1. Client Information</div>
+
+        <div class="grid grid-3">
+          <div class="field">
+            <label>First Name <span class="req">*</span></label>
+            <input type="text" name="clientFirstName" required>
+          </div>
+          <div class="field">
+            <label>Last Name <span class="req">*</span></label>
+            <input type="text" name="clientLastName" required>
+          </div>
+          <div class="field">
+            <label>Role</label>
+            <div class="radio-group">
+              <label><input type="radio" name="clientRole" value="Driver"> Driver</label>
+              <label><input type="radio" name="clientRole" value="Passenger"> Passenger</label>
+              <label><input type="radio" name="clientRole" value="Pedestrian"> Pedestrian</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top:14px">
+          <div class="field"><label>Address</label><input type="text" name="clientAddress"></div>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:14px">
+          <div class="field"><label>Home Phone</label><input type="tel" name="clientPhoneHome"></div>
+          <div class="field"><label>Cell Phone</label><input type="tel" name="clientPhoneCell"></div>
+          <div class="field"><label>Other Phone</label><input type="tel" name="clientPhoneOther"></div>
+        </div>
+
+        <div class="grid grid-2" style="margin-top:14px">
+          <div class="field"><label>Email</label><input type="email" name="clientEmail"></div>
+          <div class="field"><label>Driver License #</label><input type="text" name="clientDL"></div>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:14px">
+          <div class="field"><label>Date of Birth</label><input type="date" name="clientDOB"></div>
+          <div class="field"><label>SSN</label><input type="text" name="clientSSN" placeholder="XXX-XX-XXXX"></div>
+          <div class="field">
+            <label>Case State</label>
+            <div class="radio-group">
+              <label><input type="radio" name="caseState" value="Oregon"> Oregon</label>
+              <label><input type="radio" name="caseState" value="Washington"> Washington</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:14px">
+          <div class="field"><label>Date of Accident <span class="req">*</span></label><input type="date" name="dateOfAccident" required></div>
+          <div class="field"><label>Time of Accident</label><input type="time" name="timeOfAccident"></div>
+          <div class="field"><label>Statute of Limitations</label><input type="date" name="statuteOfLimitations"></div>
+        </div>
+
+        <div class="grid" style="margin-top:14px">
+          <div class="field"><label>Referred By</label><input type="text" name="referredBy"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 2 — ACCIDENT DETAILS -->
+      <div class="section" data-section="1" data-label="Accident Details">
+        <div class="section-title">2. Accident Details</div>
+
+        <div class="field">
+          <label>Describe the Accident (see diagram)</label>
+          <textarea name="describeAccident" style="min-height:110px"></textarea>
+        </div>
+
+        <hr class="divider">
+
+        <div class="grid grid-4">
+          <div class="field"><label>DMV Report</label><div class="radio-group"><label><input type="radio" name="dmvReport" value="Yes"> Yes</label><label><input type="radio" name="dmvReport" value="No"> No</label></div></div>
+          <div class="field"><label>Police</label><div class="radio-group"><label><input type="radio" name="police" value="Yes"> Yes</label><label><input type="radio" name="police" value="No"> No</label></div></div>
+          <div class="field"><label>Ambulance</label><div class="radio-group"><label><input type="radio" name="ambulance" value="Yes"> Yes</label><label><input type="radio" name="ambulance" value="No"> No</label></div></div>
+          <div class="field"><label>Fire Dept.</label><div class="radio-group"><label><input type="radio" name="fireDept" value="Yes"> Yes</label><label><input type="radio" name="fireDept" value="No"> No</label></div></div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="field">
+          <label>Weather / Road Surface</label>
+          <div class="check-group">
+            <label><input type="checkbox" name="weatherRainCheck"> Rain</label>
+            <label><input type="checkbox" name="weatherCloudyCheck"> Cloudy</label>
+            <label><input type="checkbox" name="weatherSunnyCheck"> Sunny</label>
+            <label><input type="checkbox" name="weatherDryCheck"> Dry</label>
+            <label><input type="checkbox" name="weatherWetCheck"> Wet</label>
+            <label><input type="checkbox" name="weatherIcyCheck"> Icy</label>
+          </div>
+          <input type="text" name="weatherOther" placeholder="Other weather/surface details" style="margin-top:8px">
+        </div>
+
+        <hr class="divider">
+
+        <div class="grid grid-3">
+          <div class="field"><label>Client Wore Seat Belt?</label><div class="radio-group"><label><input type="radio" name="seatBelt" value="Yes"> Yes</label><label><input type="radio" name="seatBelt" value="No"> No</label></div></div>
+          <div class="field"><label>Purpose of Trip</label><div class="radio-group"><label><input type="radio" name="purposeOfTrip" value="Personal"> Personal</label><label><input type="radio" name="purposeOfTrip" value="On the Job"> On the Job</label></div></div>
+          <div class="field"><label>Airbags Deployed</label><div class="check-group"><label><input type="checkbox" name="airbagsClient"> Client's Vehicle</label><label><input type="checkbox" name="airbagsOther"> Other Vehicle</label></div></div>
+        </div>
+
+        <div class="grid grid-2" style="margin-top:14px">
+          <div class="field"><label>Estimated Speed at Impact (mph)</label><input type="number" name="estimatedSpeed" min="0"></div>
+          <div class="field"><label>As a Result of Impact — How Far Did Car Move?</label><input type="text" name="carMovement"></div>
+        </div>
+
+        <div class="grid" style="margin-top:14px">
+          <div class="field"><label>Visibility (clear/blocked by sun, tree, semi, hill, curve, etc.)</label><input type="text" name="visibility"></div>
+        </div>
+
+        <div class="grid" style="margin-top:14px">
+          <div class="field"><label>Maneuvers / Warning Signals (honk, turn, brake, etc.)</label><input type="text" name="maneuvers"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 3 — VEHICLE & INSURANCE -->
+      <div class="section" data-section="2" data-label="Vehicle & Insurance">
+        <div class="section-title">3. Client Vehicle &amp; Insurance</div>
+
+        <div class="sub-title">Vehicle</div>
+        <div class="grid grid-4">
+          <div class="field"><label>Year</label><input type="text" name="vehicleYear"></div>
+          <div class="field"><label>Make</label><input type="text" name="vehicleMake"></div>
+          <div class="field"><label>Model</label><input type="text" name="vehicleModel"></div>
+          <div class="field"><label>Plate #</label><input type="text" name="vehiclePlate"></div>
+        </div>
+
+        <div class="grid grid-4" style="margin-top:14px">
+          <div class="field"><label>Title</label><input type="text" name="vehicleTitle"></div>
+          <div class="field"><label>Miles</label><input type="text" name="vehicleMiles"></div>
+          <div class="field"><label>Damage $</label><input type="text" name="vehicleDamage"></div>
+          <div class="field"><label>Deductible $</label><input type="text" name="vehicleDeductible"></div>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:14px">
+          <div class="field"><label>Drivable?</label><div class="radio-group"><label><input type="radio" name="vehicleDrivable" value="Yes"> Yes</label><label><input type="radio" name="vehicleDrivable" value="No"> No</label></div></div>
+          <div class="field"><label>Towed?</label><div class="radio-group"><label><input type="radio" name="vehicleTowed" value="Yes"> Yes</label><label><input type="radio" name="vehicleTowed" value="No"> No</label></div></div>
+          <div class="field"><label>Location of Vehicle</label><input type="text" name="vehicleLocation"></div>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:14px">
+          <div class="field"><label>Collision Coverage?</label><div class="radio-group"><label><input type="radio" name="collisionCoverage" value="Yes"> Yes</label><label><input type="radio" name="collisionCoverage" value="No"> No</label></div></div>
+          <div class="field"><label>Diminished Value?</label><div class="radio-group"><label><input type="radio" name="diminishedValue" value="Yes"> Yes</label><label><input type="radio" name="diminishedValue" value="No"> No</label></div></div>
+          <div class="field"><label>Vehicle Owner</label><input type="text" name="vehicleOwner" placeholder="Same as client, or name"></div>
+        </div>
+
+        <hr class="divider">
+        <div class="sub-title">Client's Insurance</div>
+
+        <div class="grid"><div class="field"><label>Insurance Company</label><input type="text" name="insuranceCo"></div></div>
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Insurance Address</label><input type="text" name="insuranceAddress"></div></div>
+
+        <div class="grid grid-2" style="margin-top:14px">
+          <div class="field"><label>Policy No.</label><input type="text" name="policyNo"></div>
+          <div class="field"><label>Claim No.</label><input type="text" name="claimNo"></div>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:14px">
+          <div class="field"><label>Adjuster</label><input type="text" name="adjuster"></div>
+          <div class="field"><label>Phone</label><input type="tel" name="adjusterPhone"></div>
+          <div class="field"><label>Fax</label><input type="tel" name="adjusterFax"></div>
+        </div>
+
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Adjuster Email</label><input type="email" name="adjusterEmail"></div></div>
+
+        <div class="grid grid-2" style="margin-top:14px">
+          <div class="field"><label>PIP Status</label><div class="radio-group"><label><input type="radio" name="pipStatus" value="No PIP"> No PIP</label><label><input type="radio" name="pipStatus" value="PIP"> PIP</label><label><input type="radio" name="pipStatus" value="MAHLER"> MAHLER</label></div></div>
+          <div class="field"><label>PIP Limits</label><input type="text" name="pipLimits"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 4 — INJURIES & MEDICAL -->
+      <div class="section" data-section="3" data-label="Injuries & Medical">
+        <div class="section-title">4. Client Injuries &amp; Medical</div>
+
+        <div class="field"><label>Priority</label><div class="radio-group"><label><input type="radio" name="priority" value="#1"> #1</label><label><input type="radio" name="priority" value="#2"> #2</label><label><input type="radio" name="priority" value="#3"> #3</label></div></div>
+
+        <div class="field" style="margin-top:14px"><label>Client's Injuries</label><textarea name="clientInjuries" style="min-height:100px"></textarea></div>
+        <div class="field" style="margin-top:14px"><label>Hospital / Clinic / Chiro. / Doctor Names</label><textarea name="hospitals" placeholder="List all treating providers, one per line" style="min-height:90px"></textarea></div>
+        <div class="field" style="margin-top:14px"><label>Notes</label><input type="text" name="medicalNotes"></div>
+
+        <hr class="divider">
+
+        <div class="grid grid-2">
+          <div class="field"><label>Health Insurance</label><input type="text" name="healthInsurance" placeholder="Carrier name"></div>
+          <div class="field"><label>Medicare Eligible?</label><div class="radio-group"><label><input type="radio" name="medicareEligible" value="Yes"> Yes</label><label><input type="radio" name="medicareEligible" value="No"> No</label></div></div>
+        </div>
+
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Medicare Details (if applicable)</label><input type="text" name="medicareDetails"></div></div>
+
+        <div class="grid grid-3" style="margin-top:14px">
+          <div class="field"><label>DHS Service?</label><div class="radio-group"><label><input type="radio" name="dhsService" value="Yes"> Yes</label><label><input type="radio" name="dhsService" value="No"> No</label></div></div>
+          <div class="field"><label>Medical Ins.?</label><div class="radio-group"><label><input type="radio" name="medicalIns" value="Yes"> Yes</label><label><input type="radio" name="medicalIns" value="No"> No</label></div></div>
+          <div class="field"><label>Food Stamps?</label><div class="radio-group"><label><input type="radio" name="foodStamps" value="Yes"> Yes</label><label><input type="radio" name="foodStamps" value="No"> No</label></div></div>
+        </div>
+
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Food Stamps Details (if yes)</label><input type="text" name="foodStampsDetails"></div></div>
+        <div class="field" style="margin-top:14px"><label>Medical History (surgeries, accidents, prior injuries)</label><textarea name="medicalHistory" style="min-height:80px"></textarea></div>
+      </div>
+
+      <!-- SECTION 5 — BACKGROUND & EMPLOYMENT -->
+      <div class="section" data-section="4" data-label="Background & Employment">
+        <div class="section-title">5. Personal Background &amp; Employment</div>
+
+        <div class="sub-title">Personal Background</div>
+        <div class="grid grid-3">
+          <div class="field"><label>Marital Status</label><input type="text" name="maritalStatus"></div>
+          <div class="field"><label>Spouse Name</label><input type="text" name="spouse"></div>
+          <div class="field"><label>Number of Children</label><input type="number" name="numChildren" min="0"></div>
+        </div>
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Prior Suits and Claims</label><input type="text" name="priorSuits"></div></div>
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Prior Arrests and Convictions</label><input type="text" name="priorArrests"></div></div>
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Driving Record</label><input type="text" name="drivingRecord"></div></div>
+
+        <hr class="divider">
+        <div class="sub-title">Employment</div>
+
+        <div class="grid"><div class="field"><label>Employer</label><input type="text" name="employer"></div></div>
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Employer Address</label><input type="text" name="employerAddress"></div></div>
+
+        <div class="grid grid-2" style="margin-top:14px">
+          <div class="field"><label>Employer Phone</label><input type="tel" name="employerPhone"></div>
+          <div class="field"><label>Employer Fax</label><input type="tel" name="employerFax"></div>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:14px">
+          <div class="field"><label>Job Title</label><input type="text" name="jobTitle"></div>
+          <div class="field"><label>Start Date</label><input type="date" name="startDate"></div>
+          <div class="field"><label>Wage / Salary</label><input type="text" name="wageSalary"></div>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:14px">
+          <div class="field"><label>Work Schedule</label><input type="text" name="workSchedule" placeholder="e.g. Mon-Fri 9am-5pm"></div>
+          <div class="field"><label>Days Missed (from)</label><input type="date" name="daysMissed"></div>
+          <div class="field"><label>Date Returned to Work</label><input type="date" name="dateReturned"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 6 — CLIENT PASSENGERS -->
+      <div class="section" data-section="5" data-label="Client Passengers">
+        <div class="section-title">6. Client's Passengers</div>
+        <div class="field">
+          <label>Did client have passengers?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="hasClientPassengers" value="No" checked> No</label>
+            <label><input type="radio" name="hasClientPassengers" value="Yes"> Yes</label>
+          </div>
+        </div>
+        <div id="clientPaxContainer" style="display:none; margin-top:16px">
+          <div id="clientPaxList"></div>
+          <button type="button" class="btn-add" onclick="addClientPax()">+ Add Passenger</button>
+        </div>
+      </div>
+
+      <!-- SECTION 7 — OTHER DRIVER -->
+      <div class="section" data-section="6" data-label="Other Driver">
+        <div class="section-title">7. Other Driver</div>
+
+        <div class="grid grid-2">
+          <div class="field"><label>First Name</label><input type="text" name="otherDriverFirstName"></div>
+          <div class="field"><label>Last Name</label><input type="text" name="otherDriverLastName"></div>
+        </div>
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Address</label><input type="text" name="otherDriverAddress"></div></div>
+        <div class="grid grid-3" style="margin-top:14px">
+          <div class="field"><label>Phone</label><input type="tel" name="otherDriverPhone"></div>
+          <div class="field"><label>Driver License #</label><input type="text" name="otherDriverDL"></div>
+          <div class="field"><label>Date of Birth</label><input type="date" name="otherDriverDOB"></div>
+        </div>
+
+        <hr class="divider">
+        <div class="sub-title">Other Driver's Vehicle</div>
+        <div class="grid grid-4">
+          <div class="field"><label>Year</label><input type="text" name="otherVehicleYear"></div>
+          <div class="field"><label>Make</label><input type="text" name="otherVehicleMake"></div>
+          <div class="field"><label>Model</label><input type="text" name="otherVehicleModel"></div>
+          <div class="field"><label>Color</label><input type="text" name="otherVehicleColor"></div>
+        </div>
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Plate #</label><input type="text" name="otherVehiclePlate"></div></div>
+
+        <hr class="divider">
+        <div class="sub-title">Other Driver's Insurance</div>
+        <div class="grid"><div class="field"><label>Insurance Company</label><input type="text" name="otherInsuranceCo"></div></div>
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Insurance Address</label><input type="text" name="otherInsuranceAddress"></div></div>
+        <div class="grid grid-2" style="margin-top:14px">
+          <div class="field"><label>Policy No.</label><input type="text" name="otherPolicyNo"></div>
+          <div class="field"><label>Claim No.</label><input type="text" name="otherClaimNo"></div>
+        </div>
+        <div class="grid grid-3" style="margin-top:14px">
+          <div class="field"><label>Adjuster</label><input type="text" name="otherAdjuster"></div>
+          <div class="field"><label>Phone</label><input type="tel" name="otherAdjusterPhone"></div>
+          <div class="field"><label>Fax</label><input type="tel" name="otherAdjusterFax"></div>
+        </div>
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Adjuster Email</label><input type="email" name="otherAdjusterEmail"></div></div>
+        <div class="grid grid-3" style="margin-top:14px">
+          <div class="field"><label>P.D. Adjuster</label><input type="text" name="otherPDAdjuster"></div>
+          <div class="field"><label>P.D. Phone</label><input type="tel" name="otherPDAdjusterPhone"></div>
+          <div class="field"><label>P.D. Fax</label><input type="tel" name="otherPDAdjusterFax"></div>
+        </div>
+        <div class="grid" style="margin-top:14px"><div class="field"><label>P.D. Adjuster Email</label><input type="email" name="otherPDAdjusterEmail"></div></div>
+
+        <hr class="divider">
+        <div class="sub-title">Other Driver's Passengers</div>
+        <div class="field">
+          <label>Did the other driver have passengers?</label>
+          <div class="radio-group">
+            <label><input type="radio" name="hasOtherPassengers" value="No" checked> No</label>
+            <label><input type="radio" name="hasOtherPassengers" value="Yes"> Yes</label>
+          </div>
+        </div>
+        <div id="otherPaxContainer" style="display:none; margin-top:16px">
+          <div id="otherPaxList"></div>
+          <button type="button" class="btn-add" onclick="addOtherPax()">+ Add Passenger</button>
+        </div>
+      </div>
+
+      <!-- SECTION 8 — WITNESSES -->
+      <div class="section" data-section="7" data-label="Witnesses">
+        <div class="section-title">8. Witnesses</div>
+        <div class="sub-title">1st Witness</div>
+        <div class="grid grid-2">
+          <div class="field"><label>Name</label><input type="text" name="witness1Name"></div>
+          <div class="field"><label>Phone</label><input type="tel" name="witness1Phone"></div>
+        </div>
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Address</label><input type="text" name="witness1Address"></div></div>
+
+        <hr class="divider">
+        <div class="sub-title">2nd Witness</div>
+        <div class="grid grid-2">
+          <div class="field"><label>Name</label><input type="text" name="witness2Name"></div>
+          <div class="field"><label>Phone</label><input type="tel" name="witness2Phone"></div>
+        </div>
+        <div class="grid" style="margin-top:14px"><div class="field"><label>Address</label><input type="text" name="witness2Address"></div></div>
+      </div>
+
+      <!-- SECTION 9 — MVA CHECKLIST -->
+      <div class="section" data-section="8" data-label="MVA Checklist">
+        <div class="section-title">9. MVA Checklist</div>
+        <p style="font-size:13px;color:#4a5568;margin-bottom:14px">Check all items that have been collected (HAVE) or still need to be obtained (NEED).</p>
+        <table class="checklist-table">
+          <thead><tr><th>NEED</th><th>HAVE</th><th>Document / Item</th></tr></thead>
+          <tbody id="checklistBody"></tbody>
+        </table>
+      </div>
+
+      <!-- NAVIGATION -->
+      <div class="form-nav">
+        <button type="button" class="btn-prev" id="btnPrev" onclick="navigate(-1)" style="display:none">← Previous</button>
+        <button type="button" class="btn-next" id="btnNext" onclick="navigate(1)">Next →</button>
+        <button type="submit" class="btn-submit" id="btnSubmit" style="display:none">
+          <span class="spinner" id="spinner"></span>Submit Intake
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// STEP 5: Replace the placeholder below with your deployed Web App URL.
+// It looks like: https://script.google.com/macros/s/AKfyc.../exec
+// ─────────────────────────────────────────────────────────────────────────────
+const SCRIPT_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+// ── Checklist items ────────────────────────────────────────────────────────
+const CHECKLIST_ITEMS = [
+  "Driver's License",
+  "Insurance card effective at time of accident",
+  "Policy package effective at time of accident",
+  "Police exchange report / police report",
+  "DMV report",
+  "Other vehicle info (Make, Model, Plate No.)",
+  "Other driver info (Name, Address, Phone, DL#)",
+  "Witness names, addresses, phone numbers",
+  "Photographs of property damage to vehicle",
+  "Estimates of property damage to vehicle",
+  "Photographs of scene of accident",
+  "Photographs of injuries",
+  "Copy of title / registration of vehicle",
+  "Medical Insurance Card (Medicare, CUP, CareOregon, Kaiser, OHP, etc.)",
+  "Name, address, phone # of employer",
+  "Work releases",
+  "Copy of Social Security Card"
+];
+
+// Build checklist table rows
+(function() {
+  const tbody = document.getElementById("checklistBody");
+  CHECKLIST_ITEMS.forEach(function(item) {
+    const key = item.replace(/\W+/g, "_").toLowerCase();
+    const tr = document.createElement("tr");
+    tr.innerHTML = '<td><input type="checkbox" name="need_' + key + '"></td>' +
+                   '<td><input type="checkbox" name="have_' + key + '"></td>' +
+                   '<td>' + item + '</td>';
+    tbody.appendChild(tr);
+  });
+})();
+
+// ── Section navigation ─────────────────────────────────────────────────────
+const sections   = document.querySelectorAll(".section");
+const navWrap    = document.getElementById("sectionsNav");
+const progressEl = document.getElementById("progressBar");
+let current = 0;
+
+sections.forEach(function(sec, i) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "nav-btn" + (i === 0 ? " active" : "");
+  btn.textContent = (i + 1) + ". " + sec.dataset.label;
+  btn.onclick = function() { goTo(i); };
+  navWrap.appendChild(btn);
+});
+
+function goTo(index) {
+  sections[current].classList.remove("active");
+  navWrap.querySelectorAll(".nav-btn")[current].classList.remove("active");
+  current = index;
+  sections[current].classList.add("active");
+  navWrap.querySelectorAll(".nav-btn")[current].classList.add("active");
+  updateUI();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function navigate(dir) { goTo(current + dir); }
+
+function updateUI() {
+  const total = sections.length;
+  document.getElementById("btnPrev").style.display   = current > 0         ? "inline-block" : "none";
+  document.getElementById("btnNext").style.display   = current < total - 1  ? "inline-block" : "none";
+  document.getElementById("btnSubmit").style.display = current === total - 1 ? "inline-block" : "none";
+  progressEl.style.width = ((current + 1) / total * 100) + "%";
+}
+updateUI();
+
+// ── Conditional passenger sections ────────────────────────────────────────
+document.querySelectorAll('[name="hasClientPassengers"]').forEach(function(r) {
+  r.addEventListener("change", function() {
+    document.getElementById("clientPaxContainer").style.display = this.value === "Yes" ? "block" : "none";
+    if (this.value === "Yes" && document.getElementById("clientPaxList").children.length === 0) addClientPax();
+  });
+});
+document.querySelectorAll('[name="hasOtherPassengers"]').forEach(function(r) {
+  r.addEventListener("change", function() {
+    document.getElementById("otherPaxContainer").style.display = this.value === "Yes" ? "block" : "none";
+    if (this.value === "Yes" && document.getElementById("otherPaxList").children.length === 0) addOtherPax();
+  });
+});
+
+// ── Dynamic passenger cards ───────────────────────────────────────────────
+var clientPaxCount = 0;
+function addClientPax() {
+  clientPaxCount++;
+  var n = clientPaxCount;
+  var div = document.createElement("div");
+  div.className = "pax-card";
+  div.id = "cpax_" + n;
+  div.innerHTML = '<div class="pax-card-title">Passenger ' + n +
+    ' <button type="button" class="btn-remove" onclick="removePax(\'cpax_' + n + '\')">×</button></div>' +
+    '<div class="grid grid-4">' +
+    '<div class="field" style="grid-column:span 2"><label>Name</label><input type="text" name="cpax_name_' + n + '"></div>' +
+    '<div class="field"><label>Date of Birth</label><input type="date" name="cpax_dob_' + n + '"></div>' +
+    '<div class="field"><label>SSN</label><input type="text" name="cpax_ssn_' + n + '"></div>' +
+    '</div>' +
+    '<div class="field" style="margin-top:10px"><label>Represent?</label>' +
+    '<div class="radio-group">' +
+    '<label><input type="radio" name="cpax_rep_' + n + '" value="Yes"> Yes</label>' +
+    '<label><input type="radio" name="cpax_rep_' + n + '" value="No"> No</label>' +
+    '</div></div>';
+  document.getElementById("clientPaxList").appendChild(div);
+}
+
+var otherPaxCount = 0;
+function addOtherPax() {
+  otherPaxCount++;
+  var n = otherPaxCount;
+  var div = document.createElement("div");
+  div.className = "pax-card";
+  div.id = "opax_" + n;
+  div.innerHTML = '<div class="pax-card-title">Passenger ' + n +
+    ' <button type="button" class="btn-remove" onclick="removePax(\'opax_' + n + '\')">×</button></div>' +
+    '<div class="grid grid-2">' +
+    '<div class="field"><label>Name</label><input type="text" name="opax_name_' + n + '"></div>' +
+    '<div class="field"><label>Date of Birth</label><input type="date" name="opax_dob_' + n + '"></div>' +
+    '</div>';
+  document.getElementById("otherPaxList").appendChild(div);
+}
+
+function removePax(id) { document.getElementById(id).remove(); }
+
+// ── Helper readers ────────────────────────────────────────────────────────
+function getWeather() {
+  var parts = [];
+  if (document.querySelector('[name="weatherRainCheck"]').checked)   parts.push("Rain");
+  if (document.querySelector('[name="weatherCloudyCheck"]').checked) parts.push("Cloudy");
+  if (document.querySelector('[name="weatherSunnyCheck"]').checked)  parts.push("Sunny");
+  if (document.querySelector('[name="weatherDryCheck"]').checked)    parts.push("Dry");
+  if (document.querySelector('[name="weatherWetCheck"]').checked)    parts.push("Wet");
+  if (document.querySelector('[name="weatherIcyCheck"]').checked)    parts.push("Icy");
+  var other = document.querySelector('[name="weatherOther"]').value.trim();
+  if (other) parts.push(other);
+  return parts.join(", ");
+}
+function getAirbags() {
+  var parts = [];
+  if (document.querySelector('[name="airbagsClient"]').checked) parts.push("Client's Vehicle");
+  if (document.querySelector('[name="airbagsOther"]').checked)  parts.push("Other Vehicle");
+  return parts.join(", ");
+}
+function getRadio(name) {
+  var el = document.querySelector('[name="' + name + '"]:checked');
+  return el ? el.value : "";
+}
+function getField(name) {
+  var el = document.querySelector('[name="' + name + '"]');
+  return el ? el.value.trim() : "";
+}
+
+// ── Build JSON payload ────────────────────────────────────────────────────
+function buildPayload() {
+  var clientPassengers = [];
+  document.querySelectorAll('[id^="cpax_"]').forEach(function(card) {
+    var n = card.id.split("_")[1];
+    clientPassengers.push({ name: getField("cpax_name_"+n), dob: getField("cpax_dob_"+n), ssn: getField("cpax_ssn_"+n), represent: getRadio("cpax_rep_"+n) });
+  });
+
+  var otherDriverPassengers = [];
+  document.querySelectorAll('[id^="opax_"]').forEach(function(card) {
+    var n = card.id.split("_")[1];
+    otherDriverPassengers.push({ name: getField("opax_name_"+n), dob: getField("opax_dob_"+n) });
+  });
+
+  var checklist = {};
+  document.querySelectorAll(".checklist-table input[type=checkbox]").forEach(function(cb) {
+    checklist[cb.name] = cb.checked;
+  });
+
+  return {
+    clientFirstName: getField("clientFirstName"), clientLastName: getField("clientLastName"),
+    clientRole: getRadio("clientRole"), clientAddress: getField("clientAddress"),
+    clientPhoneHome: getField("clientPhoneHome"), clientPhoneCell: getField("clientPhoneCell"),
+    clientPhoneOther: getField("clientPhoneOther"), clientEmail: getField("clientEmail"),
+    clientDL: getField("clientDL"), clientDOB: getField("clientDOB"),
+    clientSSN: getField("clientSSN"), caseState: getRadio("caseState"),
+    dateOfAccident: getField("dateOfAccident"), timeOfAccident: getField("timeOfAccident"),
+    statuteOfLimitations: getField("statuteOfLimitations"), referredBy: getField("referredBy"),
+    describeAccident: getField("describeAccident"),
+    dmvReport: getRadio("dmvReport"), police: getRadio("police"),
+    ambulance: getRadio("ambulance"), fireDept: getRadio("fireDept"),
+    weatherRoad: getWeather(), seatBelt: getRadio("seatBelt"),
+    purposeOfTrip: getRadio("purposeOfTrip"), airbagsDeployed: getAirbags(),
+    estimatedSpeed: getField("estimatedSpeed"), carMovement: getField("carMovement"),
+    visibility: getField("visibility"), maneuvers: getField("maneuvers"),
+    vehicleYear: getField("vehicleYear"), vehicleMake: getField("vehicleMake"),
+    vehicleModel: getField("vehicleModel"), vehiclePlate: getField("vehiclePlate"),
+    vehicleTitle: getField("vehicleTitle"), vehicleMiles: getField("vehicleMiles"),
+    vehicleDamage: getField("vehicleDamage"), vehicleDeductible: getField("vehicleDeductible"),
+    vehicleDrivable: getRadio("vehicleDrivable"), vehicleTowed: getRadio("vehicleTowed"),
+    vehicleLocation: getField("vehicleLocation"), collisionCoverage: getRadio("collisionCoverage"),
+    diminishedValue: getRadio("diminishedValue"), vehicleOwner: getField("vehicleOwner"),
+    insuranceCo: getField("insuranceCo"), insuranceAddress: getField("insuranceAddress"),
+    policyNo: getField("policyNo"), claimNo: getField("claimNo"),
+    adjuster: getField("adjuster"), adjusterPhone: getField("adjusterPhone"),
+    adjusterFax: getField("adjusterFax"), adjusterEmail: getField("adjusterEmail"),
+    pipStatus: getRadio("pipStatus"), pipLimits: getField("pipLimits"),
+    priority: getRadio("priority"), clientInjuries: getField("clientInjuries"),
+    hospitals: getField("hospitals"), medicalNotes: getField("medicalNotes"),
+    healthInsurance: getField("healthInsurance"), medicareEligible: getRadio("medicareEligible"),
+    medicareDetails: getField("medicareDetails"), dhsService: getRadio("dhsService"),
+    medicalIns: getRadio("medicalIns"), foodStamps: getRadio("foodStamps"),
+    foodStampsDetails: getField("foodStampsDetails"), medicalHistory: getField("medicalHistory"),
+    maritalStatus: getField("maritalStatus"), spouse: getField("spouse"),
+    numChildren: getField("numChildren"), priorSuits: getField("priorSuits"),
+    priorArrests: getField("priorArrests"), drivingRecord: getField("drivingRecord"),
+    employer: getField("employer"), employerAddress: getField("employerAddress"),
+    employerPhone: getField("employerPhone"), employerFax: getField("employerFax"),
+    jobTitle: getField("jobTitle"), startDate: getField("startDate"),
+    wageSalary: getField("wageSalary"), workSchedule: getField("workSchedule"),
+    daysMissed: getField("daysMissed"), dateReturned: getField("dateReturned"),
+    clientPassengers: clientPassengers, otherDriverPassengers: otherDriverPassengers,
+    otherDriverFirstName: getField("otherDriverFirstName"), otherDriverLastName: getField("otherDriverLastName"),
+    otherDriverAddress: getField("otherDriverAddress"), otherDriverPhone: getField("otherDriverPhone"),
+    otherDriverDL: getField("otherDriverDL"), otherDriverDOB: getField("otherDriverDOB"),
+    otherVehicleYear: getField("otherVehicleYear"), otherVehicleMake: getField("otherVehicleMake"),
+    otherVehicleModel: getField("otherVehicleModel"), otherVehicleColor: getField("otherVehicleColor"),
+    otherVehiclePlate: getField("otherVehiclePlate"), otherInsuranceCo: getField("otherInsuranceCo"),
+    otherInsuranceAddress: getField("otherInsuranceAddress"), otherPolicyNo: getField("otherPolicyNo"),
+    otherClaimNo: getField("otherClaimNo"), otherAdjuster: getField("otherAdjuster"),
+    otherAdjusterPhone: getField("otherAdjusterPhone"), otherAdjusterFax: getField("otherAdjusterFax"),
+    otherAdjusterEmail: getField("otherAdjusterEmail"), otherPDAdjuster: getField("otherPDAdjuster"),
+    otherPDAdjusterPhone: getField("otherPDAdjusterPhone"), otherPDAdjusterFax: getField("otherPDAdjusterFax"),
+    otherPDAdjusterEmail: getField("otherPDAdjusterEmail"),
+    witness1Name: getField("witness1Name"), witness1Phone: getField("witness1Phone"),
+    witness1Address: getField("witness1Address"), witness2Name: getField("witness2Name"),
+    witness2Phone: getField("witness2Phone"), witness2Address: getField("witness2Address"),
+    checklist: checklist
+  };
+}
+
+// ── Submit handler ────────────────────────────────────────────────────────
+document.getElementById("intakeForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  var first = document.querySelector('[name="clientFirstName"]').value.trim();
+  var last  = document.querySelector('[name="clientLastName"]').value.trim();
+  var doa   = document.querySelector('[name="dateOfAccident"]').value.trim();
+  if (!first || !last || !doa) {
+    alert("Please fill in Client First Name, Last Name, and Date of Accident before submitting.");
+    goTo(0);
+    return;
+  }
+
+  var btn     = document.getElementById("btnSubmit");
+  var spinner = document.getElementById("spinner");
+  btn.disabled = true;
+  spinner.classList.add("active");
+
+  fetch(SCRIPT_URL, {
+    method:  "POST",
+    mode:    "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body:    JSON.stringify(buildPayload())
+  })
+  .then(function() {
+    showBanner(true, "Intake submitted! A new client sheet has been created in Google Drive.");
+  })
+  .catch(function(err) {
+    showBanner(false, "Submission failed: " + err.message + ". Please try again.");
+  })
+  .finally(function() {
+    btn.disabled = false;
+    spinner.classList.remove("active");
+  });
+});
+
+function showBanner(success, msg) {
+  var banner = document.getElementById("result-banner");
+  banner.className = success ? "success" : "error";
+  banner.textContent = msg;
+  banner.style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+</script>
+</body>
+</html>
